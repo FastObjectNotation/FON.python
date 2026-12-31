@@ -22,6 +22,7 @@ from ._collection import FonCollection
 from ._dump import FonDump, deserialize_dump_from_file
 from ._errors import AlreadyExistsError, FonError, InvalidArgumentError, NotFoundError, StaleViewError, TypeMismatchError
 from ._kinds import FonKind
+from .query import FonIndexedFile, FonSelect
 
 
 __version__ = "0.4.0"
@@ -70,6 +71,8 @@ __all__ = [
     "deserialize_dump_from_file",
     "FonCollection",
     "FonDump",
+    "FonIndexedFile",
+    "FonSelect",
     "FonKind",
     "FonError",
     "InvalidArgumentError",

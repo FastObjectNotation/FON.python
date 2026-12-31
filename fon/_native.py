@@ -285,6 +285,32 @@ fon_deserialize_dump = _bind("fon_deserialize_dump", c_void_p, [c_char_p, c_int6
 fon_deserialize_collection = _bind("fon_deserialize_collection", c_void_p, [c_char_p, c_int64, _E])
 fon_deserialize_from_file = _bind("fon_deserialize_from_file", c_void_p, [c_char_p, c_int64, c_int32, _E])
 
+fon_select_parse: Any = _bind("fon_select_parse", c_void_p, [c_char_p, c_int64, _E])
+fon_select_free: Any = _bind("fon_select_free", None, [c_void_p])
+fon_select_matches: Any = _bind("fon_select_matches", c_int32, [c_void_p, c_void_p, POINTER(c_int32), _E])
+fon_dump_select: Any = _bind("fon_dump_select", c_void_p, [c_void_p, c_void_p, c_int32, c_int32, _E])
+fon_dump_execute: Any = _bind(
+    "fon_dump_execute", c_int32, [c_void_p, c_char_p, c_int64, c_int32, POINTER(c_int64), _E]
+)
+fon_rows_free: Any = _bind("fon_rows_free", None, [c_void_p])
+fon_rows_size: Any = _bind("fon_rows_size", c_int64, [c_void_p])
+fon_rows_ids: Any = _bind("fon_rows_ids", c_int32, [c_void_p, c_void_p, c_int64, POINTER(c_int64), _E])
+fon_rows_take: Any = _bind("fon_rows_take", c_void_p, [c_void_p, c_int64, _E])
+fon_indexed_open: Any = _bind("fon_indexed_open", c_void_p, [c_char_p, c_int64, c_int32, c_char_p, c_int64, _E])
+fon_indexed_free: Any = _bind("fon_indexed_free", None, [c_void_p])
+fon_indexed_size: Any = _bind("fon_indexed_size", c_int64, [c_void_p])
+fon_indexed_get: Any = _bind("fon_indexed_get", c_void_p, [c_void_p, c_uint64, _E])
+fon_indexed_select: Any = _bind("fon_indexed_select", c_void_p, [c_void_p, c_void_p, c_int32, _E])
+fon_indexed_execute: Any = _bind("fon_indexed_execute", c_int32, [c_void_p, c_char_p, c_int64, c_int32, _E])
+fon_indexed_range: Any = _bind(
+    "fon_indexed_range", c_int32, [c_void_p, c_uint64, POINTER(c_uint64), POINTER(c_uint64), _E]
+)
+fon_indexed_lookup: Any = _bind(
+    "fon_indexed_lookup", c_int32, [c_void_p, c_char_p, c_int64, c_void_p, c_void_p, c_int64, POINTER(c_int64), _E]
+)
+fon_indexed_detach: Any = _bind("fon_indexed_detach", c_int32, [c_void_p, _E])
+fon_indexed_rebind: Any = _bind("fon_indexed_rebind", c_int32, [c_void_p, c_char_p, c_int64, c_int32, _E])
+
 
 # ---------------------------------------------------------------------------
 # Errors
@@ -479,14 +505,14 @@ def buffer_address(data: array) -> int:
 # Output helpers (size-query pattern)
 # ---------------------------------------------------------------------------
 
-def read_array(fn: Any, handle: int, typecode: str, key: Optional[bytes]) -> array:
+def read_array(fn: Any, handle: int, typecode: str, key: Optional[bytes], *args: int) -> array:
     """
     Read a fixed-width array. Key-less calls (such as fon_dump_ids) pass key=None.
 
     Tries a small buffer first. On FON_ERROR_BUFFER_TOO_SMALL the exact
     element count is known from `actual`, so the call is repeated once.
     """
-    prefix: Tuple[Any, ...] = () if key is None else (key, len(key))
+    prefix: Tuple[Any, ...] = args if key is None else (key, len(key), *args)
     itemsize: int = array(typecode).itemsize
     err: _FonError = _FonError()
     actual: c_int64 = c_int64(0)

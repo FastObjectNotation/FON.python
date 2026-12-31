@@ -190,6 +190,56 @@ fon.set_max_depth(32)     # reject nesting deeper than 32; default 64
 
 The `max_threads` argument of `serialize`, `serialize_to_file`, `deserialize` and `deserialize_from_file` limits the worker threads for that call. `0` uses all cores.
 
+### Queries and indexed reads
+
+An indexed source scans the input once and keeps record offsets and requested
+scalar indexes in memory. Put grouping keys such as `canvasId` before large assets
+and specify them at open time. Equality and `IN` can then narrow the records read.
+Projection skips unrequested values. Use a full parse to validate every field.
+The library opens paths read-only and writes no index or cache files.
+
+```python
+from fon import FonDump, FonIndexedFile, FonSelect
+
+
+data: bytes = b"canvasId=i:1,x=i:10\ncanvasId=i:37,x=i:80\n"
+with FonSelect.parse("SELECT x WHERE canvasId = 37 ORDER BY x DESC LIMIT 10") as query:
+    with FonIndexedFile.from_bytes(data, ["canvasId"]) as drawing:
+        assert drawing.lookup("canvasId", 37) == [1]
+        rows = drawing.select(query)
+    for record_id, record in rows:
+        with record:
+            print(record_id, record.get_int("x"))
+
+    with FonDump.deserialize(data.decode()) as dump:
+        assert query.matches(dump[1])
+        assert dump.select_ids(query) == [1]
+        dump.execute("UPDATE SET x = x + 10 WHERE canvasId = 37")
+        dump.execute("DELETE WHERE canvasId = 1")
+```
+
+Use `FonIndexedFile.open(path, ["canvasId", "layer"])` for a file on disk.
+`from_bytes` stores a copy. `len(drawing)` gives the record count.
+`get(id)` returns an owned record and `byte_range(id)` returns the start and
+exclusive end including the line ending. Both return `None` for an absent ID.
+`lookup(field, value)` returns `None` without a usable index and `[]` for no matches.
+`create_index("layer")` and `execute("CREATE INDEX ON layer")` add an index by scanning again.
+
+Use `detach()` to release the source and keep offsets and lookups. Call
+`rebind_file(path)` or `rebind_bytes(data)` only with identical data. The library checks
+length alone. Rebuild the index after a save, checkout or merge.
+
+Both `select(query, max_threads=0)` methods accept SQL or a reusable `FonSelect`.
+Each result is a list of original IDs paired with independently owned collections.
+For an in-memory dump, `select_ids` avoids copying field values.
+Use context managers or `close()` to release resources.
+
+Queries support comparisons, `AND`, `OR`, `IN`, inclusive `BETWEEN`, `EXISTS`,
+`ORDER BY` and `LIMIT`. A projected path such as `meta.z` becomes a literal key
+in the result. Missing fields are omitted. Use `SELECT *` for full records.
+`UPDATE` and `DELETE` require `WHERE` and return the affected count. A failed
+arithmetic update leaves the original values intact.
+
 ## Memory and lifetime
 
 A FON object is one of three kinds:
@@ -264,6 +314,9 @@ The `<kind>` names are `byte`, `short`, `int`, `uint`, `long`, `ulong`, `float`,
 | `remove_many(ids)` | Remove several records. Returns the number removed. |
 | `has(id)` | `True` when the id is present. |
 | `ids()` | Live ids in ascending order. |
+| `select(query, max_threads=0)` | Ordered pairs of IDs and owned projections. |
+| `select_ids(query, max_threads=0)` | Only matching IDs in query order. |
+| `execute(sql, max_threads=0)` | Apply an UPDATE or DELETE in memory. |
 | `get(id)` | Record view, or `None` when the id is absent. |
 | `dump[id]` | Record view. Raises `NotFoundError` if the id is absent. |
 | `dump[id] = collection` | Same as `set`. |

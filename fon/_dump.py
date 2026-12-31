@@ -4,12 +4,13 @@ FonDump: an id to collection store that owns a native dump handle.
 
 from __future__ import annotations
 
-from ctypes import byref, c_uint32
-from typing import Any, Iterator, List, Optional, Tuple
+from ctypes import byref, c_int64, c_uint32
+from typing import Any, Iterator, List, Optional, Tuple, Union
 
 from . import _native as _n
 from ._collection import FonCollection
 from ._errors import NotFoundError
+from .query import FonSelect, collect_rows, run_select
 
 
 class FonDump:
@@ -198,6 +199,34 @@ class FonDump:
         removed: int = int(_n.fon_dump_remove_many(handle, _n.buffer_address(data), count))
         self._version += 1
         return removed
+
+    def select(self, query: Union[str, FonSelect], max_threads: int = 0) -> List[Tuple[int, FonCollection]]:
+        """Return original IDs and independent projected records in query order."""
+        return collect_rows(run_select(self._ptr(), query, max_threads))
+
+
+    def select_ids(self, query: Union[str, FonSelect], max_threads: int = 0) -> List[int]:
+        """Return ordered IDs without copying field values."""
+        rows: int = run_select(self._ptr(), query, max_threads, ids_only=True)
+        try:
+            return _n.read_array(_n.fon_rows_ids, rows, _n.TC_ULONG, None).tolist()
+        finally:
+            _n.fon_rows_free(rows)
+
+
+    def execute(self, sql: str, max_threads: int = 0) -> int:
+        """Run an UPDATE or DELETE and return the number of affected records."""
+        data: bytes = _n.encode_text(sql)
+        err: _n._FonError = _n._FonError()
+        affected: c_int64 = c_int64()
+        rc: int = _n.fon_dump_execute(
+            self._ptr(), data, len(data), _n.int32_saturated(max_threads), byref(affected), byref(err)
+        )
+        _n.check(rc, err)
+        if affected.value:
+            self._version += 1
+        return affected.value
+
 
     # ---- serialization -----------------------------------------------------------
 
