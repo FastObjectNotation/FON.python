@@ -55,7 +55,7 @@ Arrays put square brackets after the type code. The `o` code marks a nested obje
 Each release provides a wheel for each supported platform. Install the wheel that matches yours:
 
 ```bash
-pip install path/to/fastobjectnotation-0.4.0-<platform>.whl
+pip install path/to/fastobjectnotation-0.6.0-<platform>.whl
 ```
 
 The import name is `fon`. Requires Python 3.9 or later.

@@ -25,7 +25,7 @@ from ._kinds import FonKind
 from .query import FonIndexedFile, FonSelect
 
 
-__version__ = "0.4.0"
+__version__: str = "0.6.0"
 
 FON_OK = _n.FON_OK
 FON_ERROR_FILE_NOT_FOUND = _n.FON_ERROR_FILE_NOT_FOUND
