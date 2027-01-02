@@ -27,7 +27,7 @@ from .query import FonIndexedFile, FonSelect
 from .lazy import FonLazyFile
 
 
-__version__: str = "0.6.0"
+__version__: str = "0.7.0"
 
 FON_OK = _n.FON_OK
 FON_ERROR_FILE_NOT_FOUND = _n.FON_ERROR_FILE_NOT_FOUND

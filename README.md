@@ -36,6 +36,11 @@ Use `FonDump.deserialize_from_file(path)` to load and edit a whole file.
 For selective reads, `FonIndexedFile.open(path, ["id"])` builds an in-memory
 index and leaves the file unchanged.
 
+Use `FonLazyFile(path)` to leave RAW fields on disk after an initial scan.
+[Deferred fields](https://github.com/FastObjectNotation/FON.python/blob/master/guide/queries.md#deferred-fields)
+can also be selected by name or size. Load them on demand and save edits
+without loading the remaining values into memory.
+
 ## Documentation
 
 - [Reading, writing and editing records](https://github.com/FastObjectNotation/FON.python/blob/master/guide/records.md)

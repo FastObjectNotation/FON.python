@@ -40,7 +40,7 @@ Arrays put square brackets after the type code. The `o` code marks a nested obje
 Each release provides a wheel for each supported platform. Install the wheel that matches yours:
 
 ```bash
-pip install path/to/fastobjectnotation-0.6.0-<platform>.whl
+pip install path/to/fastobjectnotation-0.7.0-<platform>.whl
 ```
 
 The import name is `fon`. Requires Python 3.9 or later.
@@ -131,6 +131,35 @@ The `<kind>` names are `byte`, `short`, `int`, `uint`, `long`, `ulong`, `float`,
 | `InvalidArgumentError` | An argument is rejected, such as a key with a reserved character or a view passed where an owned collection is required. Also a `ValueError`. |
 
 Using a closed or moved object raises the built-in `RuntimeError`, not one of the classes above.
+
+### FonLazyFile
+
+[Examples and load policies](queries.md#deferred-fields) cover staged loading
+and editing. Opening scans the entire source once. Only selected top-level
+values are deferred. Each array or nested object is a single value.
+
+| Operation | Behavior |
+| --- | --- |
+| `FonLazyFile(path)` | Defers RAW by default. Select by type, name or encoded size. |
+| `get(id)` | Returns an independent snapshot of loaded fields. |
+| `fields(id)` | Reports original byte ranges and types, plus loaded and dirty flags. |
+| `load(id, key)` | Reads one field on demand and returns a one-field snapshot. |
+| `unload(id, key)` | Releases a clean value. Existing snapshots remain valid. |
+| `preload(max_bytes=n)` | Loads matching deferred fields up to a per-value size limit and returns the count. |
+| `update(id, changes)` | Replaces existing fields in memory. |
+| `verify()` | Checks all source bytes against the original checksum. |
+| `save_new(path)` | Streams the complete document to a new path, preserving untouched bytes. |
+| `serialize()` | Materializes the complete output in memory. |
+
+Set `types` to an empty string to select only by field name or size.
+`above_bytes` defers values strictly above the threshold, including quotes or
+brackets in the byte count. The application chooses when to preload.
+Keep the source unchanged. Rebinding a detached record index now checks the
+length and checksum before reusing offsets.
+
+Use context managers for the file and snapshots. Inspect `FonError.code`
+using `FON_ERROR_SOURCE_UNAVAILABLE`, `FON_ERROR_SOURCE_MODIFIED` or
+`FON_ERROR_DATA_CORRUPTED`.
 
 ## Build and test
 
