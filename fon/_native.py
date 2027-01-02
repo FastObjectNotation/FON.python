@@ -34,6 +34,12 @@ FON_ERROR_NOT_FOUND: int = 6
 FON_ERROR_TYPE_MISMATCH: int = 7
 FON_ERROR_ALREADY_EXISTS: int = 8
 FON_ERROR_STALE_VIEW: int = 9
+FON_ERROR_SOURCE_UNAVAILABLE: int = 10
+FON_ERROR_SOURCE_MODIFIED: int = 11
+FON_ERROR_INDEX_INVALIDATED: int = 12
+FON_ERROR_DATA_CORRUPTED: int = 13
+FON_ERROR_READ_FAILED: int = 14
+FON_ERROR_NOT_LOADED: int = 15
 
 FON_PUT_ADD: int = 0
 FON_PUT_SET: int = 1
@@ -296,6 +302,21 @@ fon_rows_free: Any = _bind("fon_rows_free", None, [c_void_p])
 fon_rows_size: Any = _bind("fon_rows_size", c_int64, [c_void_p])
 fon_rows_ids: Any = _bind("fon_rows_ids", c_int32, [c_void_p, c_void_p, c_int64, POINTER(c_int64), _E])
 fon_rows_take: Any = _bind("fon_rows_take", c_void_p, [c_void_p, c_int64, _E])
+fon_lazy_open: Any = _bind(
+    "fon_lazy_open", c_void_p, [c_char_p, c_int64, c_int32, c_char_p, c_int64, c_int64, _E]
+)
+fon_lazy_size: Any = _bind("fon_lazy_size", c_int64, [c_void_p])
+fon_lazy_free: Any = _bind("fon_lazy_free", None, [c_void_p])
+fon_lazy_get: Any = _bind("fon_lazy_get", c_void_p, [c_void_p, c_uint64, c_char_p, c_int64, c_int32, _E])
+fon_lazy_update: Any = _bind("fon_lazy_update", c_int32, [c_void_p, c_uint64, c_void_p, _E])
+fon_lazy_unload: Any = _bind("fon_lazy_unload", c_int32, [c_void_p, c_uint64, c_char_p, c_int64, _E])
+fon_lazy_preload: Any = _bind(
+    "fon_lazy_preload", c_int32, [c_void_p, c_char_p, c_int64, c_int64, c_int32, POINTER(c_int64), _E]
+)
+fon_lazy_verify: Any = _bind("fon_lazy_verify", c_int32, [c_void_p, _E])
+fon_lazy_save_new: Any = _bind("fon_lazy_save_new", c_int32, [c_void_p, c_char_p, c_int64, _E])
+fon_lazy_serialize: Any = _bind("fon_lazy_serialize", c_int32, [c_void_p, POINTER(c_void_p), POINTER(c_int64), _E])
+
 fon_indexed_open: Any = _bind("fon_indexed_open", c_void_p, [c_char_p, c_int64, c_int32, c_char_p, c_int64, _E])
 fon_indexed_free: Any = _bind("fon_indexed_free", None, [c_void_p])
 fon_indexed_size: Any = _bind("fon_indexed_size", c_int64, [c_void_p])

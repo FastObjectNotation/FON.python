@@ -249,12 +249,12 @@ class FonIndexedFile:
 
 
     def rebind_bytes(self, data: Bytes) -> None:
-        """Attach identical bytes without rescanning. Only length is checked."""
+        """Attach a copy after checking its length and checksum."""
         indexed_command(native.fon_indexed_rebind, self.resource, native.raw_bytes(data), False)
 
 
     def rebind_file(self, path: Path) -> None:
-        """Attach a file with identical contents. Only length is checked."""
+        """Attach a file after checking its length and checksum."""
         indexed_command(native.fon_indexed_rebind, self.resource, native.path_bytes(path), True)
 
 

@@ -8,6 +8,7 @@ Public API:
 
   - FonCollection   key to typed value map (owned, record view or nested view)
   - FonDump         id to collection store
+  - FonLazyFile     seekable document with optional field loading
   - FonKind         (type, is_array) named tuple returned by FonCollection.kind()
   - FonError and its subclasses InvalidArgumentError, NotFoundError,
     TypeMismatchError, AlreadyExistsError, StaleViewError
@@ -23,6 +24,7 @@ from ._dump import FonDump, deserialize_dump_from_file
 from ._errors import AlreadyExistsError, FonError, InvalidArgumentError, NotFoundError, StaleViewError, TypeMismatchError
 from ._kinds import FonKind
 from .query import FonIndexedFile, FonSelect
+from .lazy import FonLazyFile
 
 
 __version__: str = "0.6.0"
@@ -37,6 +39,12 @@ FON_ERROR_NOT_FOUND = _n.FON_ERROR_NOT_FOUND
 FON_ERROR_TYPE_MISMATCH = _n.FON_ERROR_TYPE_MISMATCH
 FON_ERROR_ALREADY_EXISTS = _n.FON_ERROR_ALREADY_EXISTS
 FON_ERROR_STALE_VIEW = _n.FON_ERROR_STALE_VIEW
+FON_ERROR_SOURCE_UNAVAILABLE: int = _n.FON_ERROR_SOURCE_UNAVAILABLE
+FON_ERROR_SOURCE_MODIFIED: int = _n.FON_ERROR_SOURCE_MODIFIED
+FON_ERROR_INDEX_INVALIDATED: int = _n.FON_ERROR_INDEX_INVALIDATED
+FON_ERROR_DATA_CORRUPTED: int = _n.FON_ERROR_DATA_CORRUPTED
+FON_ERROR_READ_FAILED: int = _n.FON_ERROR_READ_FAILED
+FON_ERROR_NOT_LOADED: int = _n.FON_ERROR_NOT_LOADED
 
 
 def native_version() -> str:
@@ -72,6 +80,7 @@ __all__ = [
     "FonCollection",
     "FonDump",
     "FonIndexedFile",
+    "FonLazyFile",
     "FonSelect",
     "FonKind",
     "FonError",
@@ -90,4 +99,10 @@ __all__ = [
     "FON_ERROR_TYPE_MISMATCH",
     "FON_ERROR_ALREADY_EXISTS",
     "FON_ERROR_STALE_VIEW",
+    "FON_ERROR_SOURCE_UNAVAILABLE",
+    "FON_ERROR_SOURCE_MODIFIED",
+    "FON_ERROR_INDEX_INVALIDATED",
+    "FON_ERROR_DATA_CORRUPTED",
+    "FON_ERROR_READ_FAILED",
+    "FON_ERROR_NOT_LOADED",
 ]
